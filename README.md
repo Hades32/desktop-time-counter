@@ -4,11 +4,11 @@ See how long you've spent on the current macOS virtual desktop (Space) today. Th
 
 ## Install
 
-1. [Download the Desktop Time ZIP from GitHub Releases](https://github.com/Hades32/desktop-time-counter/releases/latest). The app targets macOS 13 or later on Apple silicon and Intel Macs.
+1. [Download the Desktop Time ZIP from GitHub Releases](https://github.com/Hades32/desktop-time-counter/releases/latest). You need a Mac with Apple silicon running macOS 13 or later.
 2. Unzip the file and move `Desktop Time.app` to Applications.
 3. Open the app. Look for `0h 0m` in the menu bar, not the Dock.
 
-The download uses an ad hoc signature. Apple has not notarised it, so macOS may block it. You can [build the app from source](#build-from-source) instead.
+Apple has not notarised the app, so macOS may block it. You can [build the app from source](#build-from-source) instead.
 
 Desktop Time starts at login by default. Select the counter and turn off **Launch at Login** to change this.
 
@@ -46,7 +46,12 @@ make install
 open "$HOME/Applications/Desktop Time.app"
 ```
 
-Run `make release` to build a universal ZIP in `.build/` without installing it.
+Local builds use ad hoc signing by default. To create `.build/Desktop-Time-arm64.zip`, use the same code-signing identity from your Keychain for each release:
+
+```sh
+security find-identity -v -p codesigning
+make release SIGN_IDENTITY="your certificate fingerprint"
+```
 
 ## Licence
 

@@ -1,14 +1,15 @@
 APP := $(CURDIR)/.build/Desktop Time.app
-TARGET := $(shell uname -m)-apple-macos13
+TARGET := arm64-apple-macos13
 SOURCES := Tracking.swift Spaces.swift main.swift
-RELEASE := $(CURDIR)/.build/release/Desktop Time.app
+SIGN_IDENTITY ?= -
 
 .PHONY: build install test release
 build:
-	mkdir -p "$(APP)/Contents/MacOS"
+	mkdir -p "$(APP)/Contents/MacOS" "$(APP)/Contents/Resources"
 	cp Info.plist "$(APP)/Contents/"
+	cp LICENSE "$(APP)/Contents/Resources/"
 	swiftc -swift-version 6 -target $(TARGET) -O $(SOURCES) -o "$(APP)/Contents/MacOS/DesktopTime"
-	codesign --force --sign - "$(APP)"
+	codesign --force --sign "$(SIGN_IDENTITY)" "$(APP)"
 
 install: build
 	mkdir -p "$(HOME)/Applications"
@@ -19,15 +20,8 @@ test:
 	swiftc -target $(TARGET) Tracking.swift Spaces.swift Tests.swift -o .build/tests
 	.build/tests
 
-release: .build/DesktopTime-arm64 .build/DesktopTime-x86_64
-	mkdir -p "$(RELEASE)/Contents/MacOS" "$(RELEASE)/Contents/Resources"
-	cp Info.plist "$(RELEASE)/Contents/"
-	cp LICENSE "$(RELEASE)/Contents/Resources/"
-	lipo -create $^ -output "$(RELEASE)/Contents/MacOS/DesktopTime"
-	codesign --force --sign - "$(RELEASE)"
-	codesign --verify --strict --all-architectures "$(RELEASE)"
-	ditto -c -k --keepParent --norsrc "$(RELEASE)" .build/Desktop-Time-universal.zip
-
-.build/DesktopTime-%: $(SOURCES) Makefile
-	mkdir -p .build
-	swiftc -swift-version 6 -target $*-apple-macos13 -O $(SOURCES) -o "$@"
+release:
+	@test -n "$(SIGN_IDENTITY)" && test "$(SIGN_IDENTITY)" != "-" || { echo "Set SIGN_IDENTITY to a Keychain code-signing identity."; exit 1; }
+	$(MAKE) build
+	codesign --verify --strict "$(APP)"
+	ditto -c -k --keepParent --norsrc "$(APP)" .build/Desktop-Time-arm64.zip
