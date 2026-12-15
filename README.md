@@ -8,7 +8,7 @@ See how long you've spent on the current macOS virtual desktop (Space) today. Th
 2. Unzip the file and move `Desktop Time.app` to Applications.
 3. Open the app. Look for `0h 0m` in the menu bar, not the Dock.
 
-Apple has not notarised the app, so macOS may block it. You can [build the app from source](#build-from-source) instead.
+Desktop Time uses a self-signed certificate. Apple has not notarised the app, so macOS may block it. You can [build the app from source](#build-from-source) instead.
 
 Desktop Time starts at login by default. Select the counter and turn off **Launch at Login** to change this.
 
@@ -49,7 +49,7 @@ open "$HOME/Applications/Desktop Time.app"
 Local builds use ad hoc signing by default. To create `.build/Desktop-Time-arm64.zip`, use the same code-signing identity from your Keychain for each release:
 
 ```sh
-security find-identity -v -p codesigning
+security find-identity -p codesigning
 make release SIGN_IDENTITY="your certificate fingerprint"
 ```
 
